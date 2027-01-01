@@ -54,7 +54,7 @@ def header():
 
 def scoreboard(s):
     h = 420
-    b = pix("SCOREBOARD", 24, 24, 3, GOLD) + mono(f"updated {nice(s['today'])}", W - 24, 41, 13, anchor="end")
+    b = pix("SCOREBOARD", 24, 24, 3, GOLD)
     days = lambda n: f"day{'s' * (n != 1)} in a row"
     big = [(s["year_total"], "contributions", "in the last year"),
            (s["current"], days(s["current"]), "current streak"),
