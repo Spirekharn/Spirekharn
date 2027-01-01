@@ -1,11 +1,7 @@
-"""Sky ace: a plane lines up under each commit and shoots it down.
-
-A commit takes as many hits as its contribution level (1-4).
-"""
 import random
 
-from art import (BG, CELL, COLS, CORAL, GOLD, GX, GY, INK, LEVEL, PITCH, PINK, ROWS, SKY, W, anim, cell_xy, f,
-                 hud, months, move, popup, quiet, shown, sprite, svg, targets)
+from art import (BG, CELL, CORAL, GOLD, GX, GY, INK, LEVEL, PITCH, PINK, SKY, W, anim, cell_xy, f, hud,
+                 months, move, popup, quiet, shown, sprite, svg, targets)
 
 H, PLANE_Y, FLY_V, BULLET_V, GAP = 330, 290, 330, 560, .11
 NOSE = PLANE_Y - 18
@@ -15,7 +11,6 @@ PLANE = [".......c.......", "......ccc......", "......cwc......", "......cwc....
 
 
 def play(food, seed=0):
-    """Shots are exact: (fired, lands, square, kills). Each bullet meets the lowest live square."""
     rng = random.Random(seed)
     hp = {p: max(1, v[1]) for p, v in food.items()}
     col_x = lambda c: GX + c * PITCH + CELL / 2
@@ -70,7 +65,6 @@ def render(cells, seed=0):
         for dx, dy in ((-15, -9), (15, -9), (-11, 13), (11, 13), (0, -17), (0, 17)):
             bits += f'<path fill="{GOLD if dx else CORAL}" d="M-2-2h4v4h-4z">{move([(a, 0, 0), (b, dx, dy)], dur)}</path>'
         body += f'<g opacity="0"><g transform="translate({x + 6} {y + 6})">{bits}</g>{shown([(a, b)], dur)}</g>'
-    at = {}
     for fired, lands, p, _ in run["shots"]:
         x, y = cell_xy(*p)
         body += (f'<path fill="{GOLD}" opacity="0" d="M{x + 5} 0h3v9h-3z">'

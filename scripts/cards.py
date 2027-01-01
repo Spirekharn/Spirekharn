@@ -1,8 +1,6 @@
-"""The still cards: header, scoreboard and inventory."""
-from art import (BG, CORAL, EDGE, EMPTY, GOLD, INK, LEVEL, MUTED, SKY, W, anim, mono, move, nice, notched,
-                 pix, pix_width, shown, sprite, svg)
+from art import (BG, CORAL, EDGE, GOLD, INK, LEVEL, MUTED, SKY, W, anim, mono, move, nice, notched, pix,
+                 pix_width, shown, sprite, svg)
 
-# h hood, H hood shade, f face shadow, e eyes, j jersey trim, p trousers, s shoes, a hands
 HERO = {
     "stand": ["....hhhhhh....", "...hhhhhhhh...", "..hhhhhhhhhh..", "..hhffffffhh..", "..hffffffffh..",
               "..hffeffeffh..", "..hffeffeffh..", "..hHffffffHh..", "...HHHHHHHH...", "..hhhjjjjhhh..",
@@ -19,7 +17,6 @@ def header():
     h, floor, dur = 250, 206, 4.0
     b = f'<clipPath id="c"><path d="{notched(3, 3, W - 6, h - 6)}"/></clipPath><g clip-path="url(#c)">'
     b += f'<rect width="{W}" height="{h}" fill="{BG}"/>'
-    # skyline made of contribution squares, court underneath
     heights = [3, 5, 4, 7, 6, 3, 8, 5, 4, 6, 9, 7, 4, 5, 3, 6, 8, 5, 7, 4, 3, 5, 6, 4, 8, 6, 5, 3, 4, 6, 7, 5]
     sky = "".join(f"M{440 + i * 13} {floor - 13 * k}h11v11h-11z" for i, n in enumerate(heights) for k in range(1, n + 1))
     lit = [(1, 4), (3, 6), (6, 3), (6, 7), (10, 5), (10, 8), (12, 2), (16, 7), (18, 4), (21, 3), (24, 6), (28, 2), (30, 5)]
@@ -30,15 +27,12 @@ def header():
     for i, (x, y) in enumerate([(470, 30), (540, 52), (596, 24), (664, 44), (700, 20), (742, 62), (800, 28), (420, 60), (390, 26)]):
         b += f'<rect x="{x}" y="{y}" width="3" height="3" fill="{INK}">{anim("opacity", [(0, .2), (1.5, .9), (3, .2)], 3 + i % 3)}</rect>'
     b += f'<rect y="{floor}" width="{W}" height="{h - floor}" fill="#14383d"/><rect y="{floor}" width="{W}" height="3" fill="{EDGE}"/>'
-    # hoop: backboard, rim, net
     b += (f'<path fill="{MUTED}" d="M792 84h6v{floor - 84}h-6z"/><path fill="{INK}" d="M780 58h6v56h-6z"/>'
           f'<path stroke="{INK}" stroke-width="2" opacity=".7" fill="none" d="M748 104l6 26M757 104l3 26M766 104l-2 26M775 104l-5 26M750 113h23M752 122h19"/>')
-    # player: 3px sprite, feet on the floor
     hx, hy = 500, floor - 57
     release, land = .9, 2.0
     for pose, windows in (("stand", [(0, .6), (1.5, dur)]), ("shoot", [(.6, 1.5)])):
         b += (f'<g opacity="{int(pose == "stand")}">{sprite(HERO[pose], HUES, 3, hx, hy)}{shown(windows, dur)}</g>')
-    # ball: dribble, shot through the hoop, bounce back to hand
     arc = [(0, hx + 44, 160), (.3, hx + 44, 198), (.6, hx + 44, 160), (release, hx + 38, 142)]
     x0, y0, x1, y1, rise = hx + 38, 142, 762, 100, 78
     for i in range(1, 13):
@@ -55,7 +49,6 @@ def header():
           f'<path fill="#7a3413" d="M-1-8h2v16h-2zM-8-1h16v2h-16z"/>{move(arc, dur)}</g>')
     b += f'<path fill="{CORAL}" d="M744 101h37v4h-37z"/>'
     b += f'<g opacity="0">{pix("SWISH!", 762, 36, 2, GOLD, "middle")}{shown([(2.0, 2.8)], dur)}</g>'
-    # name plate
     b += pix("PLAYER 1", 36, 34, 2, SKY)
     b += pix("SWAGOTO", 41, 69, 10, "#7d2f2c") + pix("SWAGOTO", 36, 64, 10, INK)
     b += f'<path fill="{GOLD}" d="M36 158h{pix_width("FINAL SEMESTER", 3) + 24}v33h-{pix_width("FINAL SEMESTER", 3) + 24}z"/>'
@@ -83,7 +76,6 @@ def scoreboard(s):
     extra = ("stars earned", s["stars"]) if s["stars"] else ("days with commits", sum(n > 0 for n, _, _ in s["cells"].values()))
     for x, label, val in ((42, "public repos", s["repos"]), (262, *extra), (520, "busiest day", best)):
         b += mono(label, x, 217, 13) + mono(str(val), x + len(label) * 7.9 + 10, 217, 14, INK, weight=700)
-    # months: one series, one hue, value on every bar because there is no hover in an <img>
     b += mono("Contributions per month", 24, 264, 14, INK, weight=700)
     top, base = max(n for _, n in s["months"]) or 1, 382
     for i, (m, n) in enumerate(s["months"]):
@@ -93,7 +85,6 @@ def scoreboard(s):
             b += f'<path fill="{LEVEL[3]}" d="M{x} {base}v-{bar:.1f}h28v{bar:.1f}z"/>'
         b += mono(str(n), x + 14, base - bar - 6, 12, INK if n else MUTED, "middle") + mono(m.strftime("%b"), x + 14, base + 18, 12, anchor="middle")
     b += f'<path fill="{EDGE}" d="M24 {base}h468v2h-468z"/>'
-    # repositories by main language, one block per repository
     b += mono("Repos by main language", 540, 264, 14, INK, weight=700)
     langs = s["languages"].most_common(5)
     unit = min(18, 110 / max([n for _, n in langs] or [1]))

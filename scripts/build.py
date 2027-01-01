@@ -1,7 +1,5 @@
-"""Redraw every picture in assets/. Usage: python scripts/build.py [github-username]"""
+# GITHUB_TOKEN=... python scripts/build.py
 import os
-import sys
-import xml.dom.minidom
 from pathlib import Path
 
 import cards
@@ -11,26 +9,12 @@ import muncher
 import plane
 import snake
 
-OUT = Path(__file__).resolve().parent.parent / "assets"
+stats = data.collect(os.environ.get("PROFILE_USER", "Spirekharn"))
+seed = stats["today"].toordinal()       # new match every day
+out = Path(__file__).parent.parent / "assets"
 
-
-def draw(stats):
-    seed, cells = stats["today"].toordinal(), stats["cells"]       # a new match every day
-    return {"header": cards.header(), "scoreboard": cards.scoreboard(stats), "inventory": cards.inventory(),
-            "snake": snake.render(cells, seed), "muncher": muncher.render(cells, seed),
-            "dxball": dxball.render(cells, seed), "plane": plane.render(cells, seed)}
-
-
-def main():
-    user = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("PROFILE_USER", "Spirekharn")
-    pictures = draw(data.collect(user))
-    for text in pictures.values():
-        xml.dom.minidom.parseString(text)          # never publish a broken file
-    OUT.mkdir(exist_ok=True)
-    for name, text in pictures.items():
-        (OUT / f"{name}.svg").write_text(text, encoding="utf-8", newline="\n")
-        print(f"{name}.svg  {len(text) / 1024:.0f} KB")
-
-
-if __name__ == "__main__":
-    main()
+pics = {"header": cards.header(), "scoreboard": cards.scoreboard(stats), "inventory": cards.inventory()}
+for game in (snake, muncher, dxball, plane):
+    pics[game.__name__] = game.render(stats["cells"], seed)
+for name, svg in pics.items():
+    (out / f"{name}.svg").write_text(svg, encoding="utf-8", newline="\n")

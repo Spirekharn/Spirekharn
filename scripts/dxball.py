@@ -1,13 +1,8 @@
-"""DX ball: paddle, bricks and falling power-ups, simulated at 120 steps a second.
-
-Bricks are commit squares; busier days take two hits. Capsules: W wide paddle,
-M two extra balls, F fireball that burns straight through bricks.
-"""
 import math
 import random
 
-from art import (BG, CELL, CORAL, GOLD, GX, INK, LEVEL, PINK, SKY, W, anim, board, cell_xy, f, hud,
-                 months, move, pix, popup, quiet, shown, straighten, svg, targets)
+from art import (BG, CELL, CORAL, GX, INK, LEVEL, PINK, SKY, W, anim, board, cell_xy, f, hud, months, move,
+                 pix, popup, quiet, shown, straighten, svg, targets)
 
 H, DT, SPEED, R = 340, 1 / 120, 430, 4
 LEFT, RIGHT, TOP, PADDLE_Y, FLOOR = 14, W - 14, 54, 306, 330
@@ -32,7 +27,6 @@ def near_bricks(b, bricks):
 
 
 def step(b, bricks, fire=False):
-    """Advance one tick. Returns (bounced, brick hit or None)."""
     b.x += b.vx * DT
     b.y += b.vy * DT
     turned = False
@@ -59,7 +53,6 @@ def step(b, bricks, fire=False):
 
 
 def flight(ball, bricks, fire=0, limit=900):
-    """Look ahead to the next paddle contact: (seconds, x, first-hit time, hits)."""
     b, left, first, hits = ball.copy(), dict(bricks), None, 0
     for i in range(limit):
         _, p = step(b, left, i * DT < fire)
@@ -80,7 +73,6 @@ def launch(offset, half):
 
 
 def aim(x, bricks, half, rng, fire):
-    """Paddle offset whose rebound clears most, soonest."""
     n, best = (24 if len(bricks) > 6 else 60), None
     for i in range(-n, n + 1):
         off = half * .94 * i / n
@@ -155,7 +147,6 @@ def play(food, seed, limit=150):
                             every.append(n)
                 elif cap["y"] > FLOOR:
                     cap["t1"] = t
-        # --- paddle: meet the soonest ball it can reach, grab capsules in spare time
         if stale:
             plan, stale = [], False
             for b in balls:
@@ -193,7 +184,6 @@ def play(food, seed, limit=150):
 
 
 def thin(track, tol=.6):
-    """Ramer-Douglas-Peucker in time/position."""
     keep, stack = {0, len(track) - 1}, [(0, len(track) - 1)]
     while stack:
         a, b = stack.pop()

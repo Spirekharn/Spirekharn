@@ -1,13 +1,9 @@
-"""Muncher: a maze chase. A basketball eats commits while four bugs hunt it.
-
-Top-level commits are power-ups: bugs turn blue, run away and can be eaten.
-"""
 import heapq
 import random
 from collections import deque
 
-from art import (COLS, CORAL, GOLD, GX, GY, INK, LEVEL, PINK, PITCH, ROWS, SKY, anim, cell_xy, hud,
-                 months, move, popup, quiet, shown, sprite, straighten, svg, targets)
+from art import (COLS, CORAL, GOLD, GX, GY, INK, LEVEL, PINK, PITCH, ROWS, SKY, anim, cell_xy, hud, months,
+                 move, popup, quiet, shown, sprite, straighten, svg, targets)
 
 H, TICK = 200, .022
 PAC, BUG, SCARED, EYES, POWER = 6, 7, 12, 3, 300       # ticks per square, and power-up length
@@ -18,7 +14,6 @@ BUG_ART = ["a.......a", ".a.....a.", "..bbbbb..", ".bbbbbbb.", "abwwbwwba", ".bw
 
 
 def maze():
-    """Mirrored maze on the calendar grid, with no dead ends. Same every night."""
     rng, mid = random.Random(8), COLS // 2
     links = set()
 
@@ -68,7 +63,6 @@ def distances(graph):
 
 
 class Walker:
-    """Something walking from square `src` to square `to` between ticks t0 and t1."""
     def __init__(self, at):
         self.src = self.to = self.prev = at
         self.t0 = self.t1 = 0
@@ -80,7 +74,6 @@ class Walker:
 
 
 def play(graph, dist, food, power, seed, bugs=4, limit=9000):
-    """Returns None when the muncher gets caught, so the caller can try another run."""
     rng = random.Random(seed)
     spawn = min(graph, key=lambda p: (p[0], abs(p[1] - 3)))
     pac = Walker(spawn)
@@ -98,7 +91,6 @@ def play(graph, dist, food, power, seed, bugs=4, limit=9000):
             g.modes.append((t, mode))
 
     while left and t < limit:
-        # --- bugs choose a turn when they reach a square
         for i, g in enumerate(team):
             if t < max(g.t1, g.wake):
                 continue
@@ -132,7 +124,6 @@ def play(graph, dist, food, power, seed, bugs=4, limit=9000):
                 g.log.append((t, *here))
             g.log.append((t + pace, *nxt))
 
-        # --- muncher reaches a square: eat, then pick the next one
         if t >= pac.t1:
             here = pac.src = pac.to
             if here in left:
@@ -177,7 +168,6 @@ def play(graph, dist, food, power, seed, bugs=4, limit=9000):
             pac.to, pac.t0, pac.t1 = nxt, t, t + PAC
             pac.log.append((t + PAC, *nxt))
 
-        # --- collisions, on the exact drawn positions
         px, py = pac.pos(t)
         for g in team:
             gx, gy = g.pos(t)
@@ -224,7 +214,6 @@ def render(cells, seed=0):
         return straighten(fr)
 
     body = months(cells)
-    # walls: every shut edge between two days, plus the rim
     d = f"M{GX - 2} {GY - 2}h{COLS * PITCH}v{ROWS * PITCH}h-{COLS * PITCH}z"
     for c in range(COLS):
         for r in range(ROWS):
@@ -233,7 +222,6 @@ def render(cells, seed=0):
             if r + 1 < ROWS and (c, r + 1) not in graph[c, r]:
                 d += f"M{GX - 2 + c * PITCH} {GY - 2 + (r + 1) * PITCH}h{PITCH}"
     body += f'<path d="{d}" fill="none" stroke="#2c6f78" stroke-width="2" stroke-linecap="square"/>'
-    # a crumb on every quiet day, gone once walked over
     passed = {}
     for t, c, r in run["pac"]:
         passed.setdefault((c, r), t * TICK)
@@ -267,7 +255,6 @@ def render(cells, seed=0):
                          f'{shown(spans[m], dur)}</g>')
         body += "</g>"
 
-    # muncher: a basketball with an appetite
     fr = track(run["pac"])
     turns = [(0, 0)]
     for (t0, x0, y0), (_, x1, y1) in zip(fr, fr[1:]):

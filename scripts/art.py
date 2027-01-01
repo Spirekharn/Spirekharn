@@ -1,4 +1,3 @@
-"""Shared drawing kit: palette, home-made pixel font, frames, SMIL helpers."""
 from datetime import date
 from xml.sax.saxutils import escape
 
@@ -42,7 +41,6 @@ def f(v):
 
 
 def bitmap(rows, x, y, s, on="1"):
-    """Path data for one colour of a sprite, merging horizontal runs."""
     d = []
     for r, row in enumerate(rows):
         c = 0
@@ -87,7 +85,6 @@ def sprite(rows, colours, s, x=0, y=0):
 
 
 def notched(x, y, w, h, n=4):
-    """Rectangle with stepped, pixel-art corners."""
     return (f"M{x + 2 * n} {y}h{w - 4 * n}v{n}h{n}v{n}h{n}v{h - 4 * n}h-{n}v{n}h-{n}v{n}"
             f"h-{w - 4 * n}v-{n}h-{n}v-{n}h-{n}v-{h - 4 * n}h{n}v-{n}h{n}z")
 
@@ -99,13 +96,11 @@ def svg(h, title, desc, body):
             f'<path fill="{PANEL}" d="{notched(3, 3, W - 6, h - 6)}"/>{body}</svg>\n')
 
 
-# ------------------------------------------------------------------- SMIL
 def key(t, dur):
     return f"{min(1, max(0, t / dur)):.5f}".rstrip("0").rstrip(".") or "0"
 
 
 def anim(attr, frames, dur, discrete=False, tag="animate", extra=""):
-    """frames: [(seconds, value)], looped forever over dur seconds."""
     frames = list(frames)
     if frames[0][0] > 0:
         frames.insert(0, (0, frames[0][1]))
@@ -123,7 +118,6 @@ def move(frames, dur):
 
 
 def shown(windows, dur):
-    """Visible only inside the given [start, end) windows."""
     fr = [(0, 0)]
     for a, b in windows:
         if a <= fr[-1][0]:
@@ -136,7 +130,6 @@ def shown(windows, dur):
 
 
 def straighten(frames):
-    """Drop keyframes that sit on a constant-velocity line between neighbours."""
     out = []
     for p in frames:
         while len(out) > 1:
@@ -150,7 +143,6 @@ def straighten(frames):
     return out
 
 
-# --------------------------------------------------------- game furniture
 def cell_xy(c, r):
     return GX + c * PITCH, GY + r * PITCH
 
@@ -168,13 +160,11 @@ def months(cells):
 
 
 def board(cells):
-    """Empty calendar squares behind every game."""
     d = "".join(f"M{x} {y}h{CELL}v{CELL}h-{CELL}z" for c, r in sorted(cells) for x, y in [cell_xy(c, r)])
     return f'<path fill="{EMPTY}" d="{d}"/>'
 
 
 def hud(tint, events, total, dur, clear_at):
-    """Live commit counter and the stage-clear flash. events: [(t, commits)]"""
     out = ""
     score, marks = 0, [(0, 0)]
     for t, n in sorted(events):
@@ -192,7 +182,6 @@ def hud(tint, events, total, dur, clear_at):
 
 
 def popup(n, x, y, t, dur):
-    """+n floating off a square that was just cleared."""
     return (f'<g opacity="0"><g>{pix(f"+{n}", x, y, 1.5, INK, "middle")}'
             f'{move([(t, 0, 0), (min(t + .7, dur), 0, -12)], dur)}</g>'
             f'{shown([(t, min(t + .7, dur))], dur)}</g>')
@@ -203,7 +192,6 @@ def targets(cells):
 
 
 def quiet(name, tint, cells, h):
-    """Used when the year has no contributions at all: nothing to play with yet."""
     return svg(h, name, "No contributions in the last year yet.",
                months(cells) + board(cells) + hud(tint, [], 0, 1, None)
                + mono("waiting for the first commit", W / 2, h - 24, 13, anchor="middle"))

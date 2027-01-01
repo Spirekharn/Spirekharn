@@ -1,4 +1,3 @@
-"""Snake: eats every commit square, grows per bite, never hits itself or a wall."""
 import random
 from collections import deque
 
@@ -13,7 +12,6 @@ def near(c, r):
 
 
 def route(body, goals):
-    """Shortest path from the head, allowing for the tail moving out of the way."""
     frees = {p: len(body) - i for i, p in enumerate(body)}   # body[0] is the head
     seen, queue = {body[0]: None}, deque([(body[0], 0)])
     while queue:
@@ -32,7 +30,6 @@ def route(body, goals):
 
 
 def play(food, seed=0):
-    """Returns (trail, bites); trail includes the lead-in squares left of the board."""
     rng = random.Random(seed)
     body = [(-1 - i, 3) for i in range(START_LEN)]
     trail, bites, left, owed = body[::-1], [], set(food), 0
@@ -96,7 +93,6 @@ def render(cells, seed=0):
             path += f"L{f(b[0])} {f(b[1])}"
     total = (len(trail) - 1) * PITCH
 
-    # One long line; only a moving window of it (the snake) is ever painted.
     frames, length = [(0, lead, START_LEN - 1)], START_LEN - 1
     for i, _ in bites:
         if length + 1 < MAX_LEN and i < len(trail) - 1:
