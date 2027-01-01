@@ -1,74 +1,41 @@
-<h1 align="center">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&pause=1000&color=2196F3&center=true&vCenter=true&width=435&lines=Hi+there,+I'm+Rajyo!+%F0%9F%91%8B;I'm+a+CSE+Student;I+Love+Anime+and+Gaming!;Building+my+own+Game!+%F0%9F%8E%AE" alt="Typing SVG" />
-</h1>
-
-<p align="center">
-  <b>Computer Science Engineering (CSE) Student</b><br>
-  Passionate about building games and exploring new worlds through code and stories.
-</p>
-
----
-
 <div align="center">
-  
-### 🧐 About Me
 
-🔭 **Current Objective:** Working on making my own game! 🎮  
-🎓 **Student:** Currently pursuing CSE.  
-📚 **Interests:** Anime, Gaming, Books, Novels, Manga, Manhwa.  
-🏃 **Sports:** Cricket 🏏, Football ⚽, Basketball 🏀 (Member of the CSE Basketball Team).
+<img src="assets/header.svg" width="100%" alt="Swagoto, CSE student in the final semester. A pixel-art player shoots a basketball through a hoop.">
+
+<b>Computer Science Engineering (CSE) student, final semester</b><br>
+Passionate about building games and exploring new worlds through code and stories.
 
 </div>
 
----
+### 🧐 About me
 
-### 📊 GitHub Stats
+🎓 **Student:** in my final semester of CSE.<br>
+🔭 **Current objective:** making my own game! 🎮<br>
+📚 **Interests:** anime, gaming, books, novels, manga, manhwa.<br>
+🏃 **Sports:** cricket 🏏, football ⚽ and basketball 🏀 (member of the CSE basketball team).
 
-<div align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=Spirekharn&show_icons=true&theme=tokyonight&hide_border=true" alt="Spirekharn's GitHub Stats" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=Spirekharn&layout=compact&theme=tokyonight&hide_border=true" alt="Top Languages" />
-</div>
+### 📊 GitHub stats
 
----
+<img src="assets/scoreboard.svg" width="100%" alt="Scoreboard of my contributions, streaks, public repos, stars, monthly activity and main languages, redrawn every night.">
 
-### 🛠️ Languages & Tools
+### 🛠️ Languages and tools
 
-<p align="center">
-  <img src="https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java" />
-  <img src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54" alt="Python" />
-  <img src="https://img.shields.io/badge/c-%2300599C.svg?style=for-the-badge&logo=c&logoColor=white" alt="C" />
-  <img src="https://img.shields.io/badge/c++-%2300599C.svg?style=for-the-badge&logo=c%2B%2B&logoColor=white" alt="C++" />
-  <img src="https://img.shields.io/badge/c%23-%23239120.svg?style=for-the-badge&logo=c-sharp&logoColor=white" alt="C#" />
-  <img src="https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
-  <img src="https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3" />
-</p>
+<img src="assets/inventory.svg" width="100%" alt="Java, Python, C, C++, C#, HTML5 and CSS3.">
 
----
+### 🕹️ The commit arcade
 
-### 🐍 Contribution Snake
+Four games, all played on my real contribution calendar. A new match is generated every night.
 
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Spirekharn/Spirekharn/output/github-contribution-grid-snake-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Spirekharn/Spirekharn/output/github-contribution-grid-snake.svg">
-    <img alt="github contribution grid snake animation" src="https://raw.githubusercontent.com/Spirekharn/Spirekharn/output/github-contribution-grid-snake.svg">
-  </picture>
-</div>
+<img src="assets/snake.svg" width="100%" alt="A snake eats every commit from the last year and grows with each bite.">
 
-<!-- 
-NOTE: The snake animation will only appear after the GitHub Action runs successfully.
-Ensure your repository name matches your username (Spirekharn/Spirekharn) for this specific link to work automatically, 
-or update the link to match your repository structure.
--->
+<img src="assets/muncher.svg" width="100%" alt="A basketball eats commits in a maze while four bugs chase it.">
 
----
+<img src="assets/dxball.svg" width="100%" alt="A paddle and ball break every commit brick, with falling power-ups.">
 
-### 📫 Connect with Me
+<img src="assets/plane.svg" width="100%" alt="A plane shoots down every commit.">
 
-<p align="center">
-  <strong>Discord:</strong> <code>daedricdude</code>
-</p>
+### 📫 Connect with me
 
-<p align="center">
-  ⭐️ From Rajyo
-</p>
+**Discord:** `daedricdude`
+
+<p align="center">⭐️ From Swagoto</p>
