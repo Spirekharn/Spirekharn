@@ -2,7 +2,7 @@ import math
 import random
 
 from art import (BG, CELL, CORAL, GX, INK, LEVEL, PINK, SKY, W, anim, board, cell_xy, f, hud, months, move,
-                 pix, popup, quiet, shown, straighten, svg, targets)
+                 pix, popup, shown, straighten, svg, targets)
 
 H, DT, SPEED, R = 340, 1 / 120, 430, 4
 LEFT, RIGHT, TOP, PADDLE_Y, FLOOR = 14, W - 14, 54, 306, 330
@@ -12,10 +12,7 @@ PADDLE_V, WIDE_T, FIRE_T, FALL_V = 820, 9, 3.5, 120
 
 class Ball:
     def __init__(self, x, y, vx, vy):
-        self.x, self.y, self.vx, self.vy = x, y, vx, vy
-
-    def copy(self):
-        return Ball(self.x, self.y, self.vx, self.vy)
+        self.x, self.y, self.vx, self.vy, self.died = x, y, vx, vy, None
 
 
 def near_bricks(b, bricks):
@@ -53,7 +50,7 @@ def step(b, bricks, fire=False):
 
 
 def flight(ball, bricks, fire=0, limit=900):
-    b, left, first, hits = ball.copy(), dict(bricks), None, 0
+    b, left, first, hits = Ball(ball.x, ball.y, ball.vx, ball.vy), dict(bricks), None, 0
     for i in range(limit):
         _, p = step(b, left, i * DT < fire)
         if p:
@@ -175,8 +172,6 @@ def play(food, seed, limit=150):
         return None
     for b in balls:
         b.log.append((t, b.x, b.y))
-    for b in every:
-        b.died = getattr(b, "died", None)
     for cap in caps:
         cap["t1"] = cap["t1"] or t
     return {"balls": every, "caps": caps, "hits": hits, "pad": pad, "end": t,
@@ -211,17 +206,11 @@ def merge(spans, end):
 
 
 def solve(food, seed):
-    for i in range(40):
-        run = play(food, seed * 1000 + i)
-        if run:
-            return run
-    raise RuntimeError("no winning run found")
+    return next(run for i in range(40) if (run := play(food, seed * 1000 + i)))
 
 
 def render(cells, seed=0):
     food = targets(cells)
-    if not food:
-        return quiet("DX BALL", SKY, cells, H)
     run = solve(food, seed)
     end = run["end"]
     dur = end + 2.8
@@ -266,5 +255,5 @@ def render(cells, seed=0):
     for p, (n, _, _) in food.items():
         x, y = cell_xy(*p)
         body += popup(n, x + 6, y - 8, when[p], dur)
-    body += hud(SKY, [(when[p], food[p][0]) for p in food], sum(v[0] for v in food.values()), dur, end)
-    return svg(H, "DX ball", "A paddle and ball break every commit brick, with falling power-ups.", body)
+    body += hud(SKY, [(when[p], food[p][0]) for p in food], dur, end)
+    return svg(H, body)

@@ -2,13 +2,13 @@ import random
 from collections import deque
 
 from art import (CELL, CORAL, COLS, GOLD, INK, LEVEL, PITCH, ROWS, W, anim, board, cell_xy, f, hud, key,
-                 months, popup, quiet, svg, targets)
+                 months, popup, svg, targets)
 
 H, STEP, START_LEN, MAX_LEN = 200, .09, 4, 45
 
 
 def near(c, r):
-    return [(c + a, r + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= c + a < COLS and 0 <= r + b < ROWS]
+    return [(x, y) for x, y in ((c + 1, r), (c - 1, r), (c, r + 1), (c, r - 1)) if 0 <= x < COLS and 0 <= y < ROWS]
 
 
 def route(body, goals):
@@ -23,7 +23,7 @@ def route(body, goals):
                 p = seen[p]
             return path[::-1]
         for q in near(*p):
-            if q not in seen and frees.get(q, 0) <= d + 1 - 1:
+            if q not in seen and frees.get(q, 0) <= d:
                 seen[q] = p
                 queue.append((q, d + 1))
     return None
@@ -38,11 +38,8 @@ def play(food, seed=0):
         grown = owed > 0
         return [p] + (body if grown else body[:-1]), owed - grown
 
-    def first_step(body):
-        return [(0, 3)] if body[0][0] < 0 else None
-
     while left and len(trail) < 6000:
-        path = first_step(body) or route(body, left)
+        path = [(0, 3)] if body[0][0] < 0 else route(body, left)
         if path and body[0][0] >= 0:                          # is the tail still reachable afterwards?
             b, o = body, owed
             for p in path:
@@ -71,11 +68,9 @@ def play(food, seed=0):
 
 def render(cells, seed=0):
     food = targets(cells)
-    if not food:
-        return quiet("SNAKE", CORAL, cells, H)
     trail, bites = next(g for g in (play(food, seed + i) for i in range(50)) if g)
     lead = START_LEN - 1
-    end = (len(trail) - 1 - lead) * STEP
+    end = (len(trail) - START_LEN) * STEP
     dur = end + 2.8
     when = {p: (i - lead) * STEP for i, p in bites}
 
@@ -91,20 +86,21 @@ def render(cells, seed=0):
     for a, b, c in zip(pts, pts[1:], pts[2:] + [None]):
         if c is None or (b[0] - a[0], b[1] - a[1]) != (c[0] - b[0], c[1] - b[1]):
             path += f"L{f(b[0])} {f(b[1])}"
+    # one path for the whole route, dashed so only the snake-sized bit near the head shows
     total = (len(trail) - 1) * PITCH
 
-    frames, length = [(0, lead, START_LEN - 1)], START_LEN - 1
+    last, length = len(trail) - 1, lead
+    frames = {lead: length}
     for i, _ in bites:
-        if length + 1 < MAX_LEN and i < len(trail) - 1:
-            frames += [(i, i, length), (i + 1, i + 1, length + 1)]
+        if length + 1 < MAX_LEN and i < last:
+            frames[i] = length
             length += 1
-    frames.append((len(trail) - 1, len(trail) - 1, length))
-    frames[0] = (lead, lead, START_LEN - 1)
-    clean = [fr for i, fr in enumerate(frames) if i == 0 or fr[0] > frames[i - 1][0]]
+            frames[i + 1] = length
+    frames[last] = length
     gap = total + 100
-    dash = anim("stroke-dasharray", [((i - lead) * STEP, f"{ln * PITCH} {gap}") for i, _, ln in clean], dur)
-    off = anim("stroke-dashoffset", [((i - lead) * STEP, (ln - s) * PITCH) for i, s, ln in clean], dur)
-    first = f'stroke-dasharray="{(START_LEN - 1) * PITCH} {gap}" stroke-dashoffset="0"'
+    dash = anim("stroke-dasharray", [((i - lead) * STEP, f"{ln * PITCH} {gap}") for i, ln in frames.items()], dur)
+    off = anim("stroke-dashoffset", [((i - lead) * STEP, (ln - i) * PITCH) for i, ln in frames.items()], dur)
+    first = f'stroke-dasharray="{lead * PITCH} {gap}" stroke-dashoffset="0"'
     body += f'<clipPath id="k"><path d="M4 {cell_xy(0, 0)[1] - 6}h{W - 8}v{ROWS * PITCH + 9}h-{W - 8}z"/></clipPath><g clip-path="url(#k)">'
     for width, colour in ((11, "#9e352e"), (7, CORAL)):
         body += f'<path d="{path}" fill="none" stroke="{colour}" stroke-width="{width}" stroke-linejoin="round" {first}>{dash}{off}</path>'
@@ -115,6 +111,5 @@ def render(cells, seed=0):
     for (c, r), (n, _, _) in food.items():
         x, y = cell_xy(c, r)
         body += popup(n, x + 6, y - 8, when[c, r], dur)
-    total_n = sum(v[0] for v in food.values())
-    body += hud(CORAL, [(when[p], food[p][0]) for p in food], total_n, dur, end)
-    return svg(H, "Contribution snake", "A snake eats every commit from the last year and grows with each one.", body)
+    body += hud(CORAL, [(when[p], food[p][0]) for p in food], dur, end)
+    return svg(H, body)

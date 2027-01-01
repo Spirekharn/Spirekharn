@@ -1,7 +1,7 @@
 import random
 
 from art import (BG, CELL, CORAL, GOLD, GX, GY, INK, LEVEL, PITCH, PINK, SKY, W, anim, cell_xy, f, hud,
-                 months, move, popup, quiet, shown, sprite, svg, targets)
+                 months, move, popup, shown, sprite, svg, targets)
 
 H, PLANE_Y, FLY_V, BULLET_V, GAP = 330, 290, 330, 560, .11
 NOSE = PLANE_Y - 18
@@ -34,8 +34,6 @@ def play(food, seed=0):
 
 def render(cells, seed=0):
     food = targets(cells)
-    if not food:
-        return quiet("SKY ACE", PINK, cells, H)
     run = play(food, seed)
     end = run["end"]
     dur = end + 2.8
@@ -76,5 +74,5 @@ def render(cells, seed=0):
     for p, (n, _, _) in food.items():
         x, y = cell_xy(*p)
         body += popup(n, x + 6, y - 8, when[p], dur)
-    body += hud(PINK, [(when[p], food[p][0]) for p in food], sum(v[0] for v in food.values()), dur, end)
-    return svg(H, "Sky ace", "A plane shoots down every commit from the last year.", body)
+    body += hud(PINK, [(when[p], food[p][0]) for p in food], dur, end)
+    return svg(H, body)

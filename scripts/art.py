@@ -1,4 +1,5 @@
-from datetime import date
+import re
+from itertools import pairwise
 from xml.sax.saxutils import escape
 
 W = 840
@@ -33,7 +34,8 @@ Y 10001 10001 01010 00100 00100 00100 00100|Z 11111 00001 00010 00100 01000 1000
 / 00001 00010 00010 00100 01000 01000 10000|- 000 000 000 111 000 000 000|+ 000 000 010 111 010 000 000
 # 01010 01010 11111 01010 11111 01010 01010
 """
-FONT = {g.split()[0]: g.split()[1:] for line in _F.strip().splitlines() for g in line.split("|")}
+FONT = {g.split()[0]: g.split()[1:] for g in re.split(r"[|\n]", _F.strip())}
+FONT[" "] = ["00"] * 7
 
 
 def f(v):
@@ -41,43 +43,27 @@ def f(v):
 
 
 def bitmap(rows, x, y, s, on="1"):
-    d = []
-    for r, row in enumerate(rows):
-        c = 0
-        while c < len(row):
-            if row[c] in on:
-                e = c
-                while e < len(row) and row[e] in on:
-                    e += 1
-                w = (e - c) * s
-                d.append(f"M{f(x + c * s)} {f(y + r * s)}h{f(w)}v{f(s)}h-{f(w)}z")
-                c = e
-            else:
-                c += 1
-    return "".join(d)
+    return "".join(f"M{f(x + m.start() * s)} {f(y + r * s)}h{f(w := len(m[0]) * s)}v{f(s)}h-{f(w)}z"
+                   for r, row in enumerate(rows) for m in re.finditer(f"[{on}]+", row))
 
 
 def pix_width(text, s):
-    return sum(3 * s if ch == " " else (len(FONT[ch][0]) + 1) * s for ch in text.upper()) - s
+    return sum(len(FONT[ch][0]) + 1 for ch in text) * s - s
 
 
-def pix(text, x, y, s, fill=INK, anchor="start", extra=""):
-    text = text.upper()
-    if anchor != "start":
-        x -= pix_width(text, s) / (2 if anchor == "middle" else 1)
+def pix(text, x, y, s, fill=INK, anchor="start"):
+    if anchor == "middle":
+        x -= pix_width(text, s) / 2
     d = ""
     for ch in text:
-        if ch == " ":
-            x += 3 * s
-            continue
         d += bitmap(FONT[ch], x, y, s)
         x += (len(FONT[ch][0]) + 1) * s
-    return f'<path fill="{fill}" d="{d}"{extra}/>'
+    return f'<path fill="{fill}" d="{d}"/>'
 
 
-def mono(text, x, y, size=12, fill=MUTED, anchor="start", weight=400, inner=""):
+def mono(text, x, y, size=12, fill=MUTED, anchor="start", weight=400):
     return (f'<text x="{f(x)}" y="{f(y)}" font-size="{size}" fill="{fill}" text-anchor="{anchor}"'
-            f' font-weight="{weight}">{escape(text)}{inner}</text>')
+            f' font-weight="{weight}">{escape(text)}</text>')
 
 
 def sprite(rows, colours, s, x=0, y=0):
@@ -89,10 +75,9 @@ def notched(x, y, w, h, n=4):
             f"h-{w - 4 * n}v-{n}h-{n}v-{n}h-{n}v-{h - 4 * n}h{n}v-{n}h{n}z")
 
 
-def svg(h, title, desc, body):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" height="{h}" '
-            f'role="img" aria-labelledby="t d" font-family="{MONO}"><title id="t">{escape(title)}</title>'
-            f'<desc id="d">{escape(desc)}</desc><path fill="{EDGE}" d="{notched(0, 0, W, h)}"/>'
+def svg(h, body):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" height="{h}" font-family="{MONO}">'
+            f'<path fill="{EDGE}" d="{notched(0, 0, W, h)}"/>'
             f'<path fill="{PANEL}" d="{notched(3, 3, W - 6, h - 6)}"/>{body}</svg>\n')
 
 
@@ -130,15 +115,15 @@ def shown(windows, dur):
 
 
 def straighten(frames):
+    # svg tweens linearly anyway, so only keep the corners
     out = []
     for p in frames:
         while len(out) > 1:
             (t0, x0, y0), (t1, x1, y1), (t2, x2, y2) = out[-2], out[-1], p
             k = (t1 - t0) / (t2 - t0) if t2 > t0 else 0
-            if abs(x0 + (x2 - x0) * k - x1) < .05 and abs(y0 + (y2 - y0) * k - y1) < .05:
-                out.pop()
-            else:
+            if abs(x0 + (x2 - x0) * k - x1) >= .05 or abs(y0 + (y2 - y0) * k - y1) >= .05:
                 break
+            out.pop()
         out.append(p)
     return out
 
@@ -154,7 +139,7 @@ def months(cells):
         if d and (d.year, d.month) != last:
             last = (d.year, d.month)
             if c - last_col >= 3 and c < COLS - 1:
-                out += mono(d.strftime("%b"), GX + c * PITCH, GY - 9, 11)
+                out += mono(f"{d:%b}", GX + c * PITCH, GY - 9, 11)
                 last_col = c
     return out
 
@@ -164,21 +149,19 @@ def board(cells):
     return f'<path fill="{EMPTY}" d="{d}"/>'
 
 
-def hud(tint, events, total, dur, clear_at):
-    out = ""
-    score, marks = 0, [(0, 0)]
+def hud(tint, events, dur, end):
+    total, score, marks = sum(n for _, n in events), 0, [(0, 0)]
     for t, n in sorted(events):
         score += n
         marks.append((t, score))
-    for i, (t, v) in enumerate(marks):
-        end = marks[i + 1][0] if i + 1 < len(marks) else dur
-        if end > t:
-            out += (f'<g opacity="{int(i == 0)}">{pix(f"{v}/{total}", 24, 20, 3, tint)}{mono("commits", 34 + pix_width(f"{v}/{total}", 3), 40, 13)}'
-                    f'{shown([(t, end)], dur) if len(marks) > 1 else ""}</g>')
-    if clear_at is not None:
-        out += (f'<g opacity="0">{pix("STAGE CLEAR", W / 2, 20, 3, GOLD, "middle")}'
-                f'{shown([(clear_at + k * .5, clear_at + k * .5 + .35) for k in range(5)], dur)}</g>')
-    return out
+    out = ""
+    for (t, v), (until, _) in pairwise(marks + [(dur, 0)]):
+        if until > t:
+            label = f"{v}/{total}"
+            out += (f'<g opacity="{int(t == 0)}">{pix(label, 24, 20, 3, tint)}{mono("commits", 34 + pix_width(label, 3), 40, 13)}'
+                    f'{shown([(t, until)], dur)}</g>')
+    return out + (f'<g opacity="0">{pix("STAGE CLEAR", W / 2, 20, 3, GOLD, "middle")}'
+                  f'{shown([(end + k * .5, end + k * .5 + .35) for k in range(5)], dur)}</g>')
 
 
 def popup(n, x, y, t, dur):
@@ -188,14 +171,8 @@ def popup(n, x, y, t, dur):
 
 
 def targets(cells):
-    return {k: v for k, v in cells.items() if v[0] > 0}
+    return {k: v for k, v in cells.items() if v[0]}
 
 
-def quiet(name, tint, cells, h):
-    return svg(h, name, "No contributions in the last year yet.",
-               months(cells) + board(cells) + hud(tint, [], 0, 1, None)
-               + mono("waiting for the first commit", W / 2, h - 24, 13, anchor="middle"))
-
-
-def nice(d: date, year=True):
-    return f"{d.day} {d.strftime('%b %Y' if year else '%b')}"
+def nice(d):
+    return f"{d.day} {d:%b %Y}"

@@ -3,7 +3,7 @@ import random
 from collections import deque
 
 from art import (COLS, CORAL, GOLD, GX, GY, INK, LEVEL, PINK, PITCH, ROWS, SKY, anim, cell_xy, hud, months,
-                 move, popup, quiet, shown, sprite, straighten, svg, targets)
+                 move, popup, shown, sprite, straighten, svg, targets)
 
 H, TICK = 200, .022
 PAC, BUG, SCARED, EYES, POWER = 6, 7, 12, 3, 300       # ticks per square, and power-up length
@@ -186,18 +186,13 @@ def play(graph, dist, food, power, seed, bugs=4, limit=9000):
 def solve(food, power, seed):
     graph = maze()
     dist = distances(graph)
-    for bugs in (4, 3, 2, 1):
-        for i in range(60):
-            run = play(graph, dist, food, power, seed * 1000 + i, bugs)
-            if run:
-                return graph, run
-    raise RuntimeError("no winning run found")
+    # no clever AI: replay until it survives, drop a bug if it never does
+    return graph, next(run for bugs in (4, 3, 2, 1) for i in range(60)
+                       if (run := play(graph, dist, food, power, seed * 1000 + i, bugs)))
 
 
 def render(cells, seed=0):
     food = targets(cells)
-    if not food:
-        return quiet("MUNCHER", GOLD, cells, H)
     power = set(sorted(food, key=lambda p: (-food[p][0], p))[:max(1, min(8, len(food) // 5))])
     graph, run = solve(food, power, seed)
     end = run["end"] * TICK
@@ -262,13 +257,14 @@ def render(cells, seed=0):
             a = 0 if x1 > x0 else 180 if x1 < x0 else 90 if y1 > y0 else 270
             if a != turns[-1][1]:
                 turns = turns[:-1] + [(t0, a)] if turns[-1][0] == t0 else turns + [(t0, a)]
+    spin = anim("transform", turns, dur, True, "animateTransform", ' type="rotate"')
     wide, shut = "M0 0L4.8-3.6A6 6 0 1 0 4.8 3.6Z", "M0 0L6-.3A6 6 0 1 0 6 .3Z"
     body += (f'<g transform="translate({fr[0][1]} {fr[0][2]})">{move(fr, dur)}<g>'
-             f'{anim("transform", turns, dur, True, "animateTransform", chr(32) + "type=" + chr(34) + "rotate" + chr(34))}'
+             f'{spin}'
              f'<path fill="#f08a3c" d="{wide}">{anim("d", [(0, wide), (.13, shut), (.26, wide)], .26)}</path>'
              f'<path stroke="#7a3413" stroke-width="1.2" fill="none" d="M-6 0H-1M-3.5-4.6Q-1.5 0-3.5 4.6"/></g></g>')
     for p, (n, _, _) in food.items():
         x, y = mid(p)
         body += popup(n, x, y - 14, when[p], dur)
-    body += hud(GOLD, [(when[p], food[p][0]) for p in food], sum(v[0] for v in food.values()), dur, end)
-    return svg(H, "Muncher", "A maze chase: a basketball eats every commit while four bugs hunt it.", body)
+    body += hud(GOLD, [(when[p], food[p][0]) for p in food], dur, end)
+    return svg(H, body)

@@ -13,6 +13,11 @@ HERO = {
 HUES = {"h": CORAL, "H": "#b8413b", "f": "#04110f", "e": GOLD, "j": INK, "p": "#2f6f8f", "s": INK, "a": "#e0a877"}
 
 
+def hop(t0, t1, a, b, rise, n=8):
+    for k in (i / n for i in range(1, n + 1)):
+        yield t0 + (t1 - t0) * k, a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - 4 * rise * k * (1 - k)
+
+
 def header():
     h, floor, dur = 250, 206, 4.0
     b = f'<clipPath id="c"><path d="{notched(3, 3, W - 6, h - 6)}"/></clipPath><g clip-path="url(#c)">'
@@ -30,41 +35,30 @@ def header():
     b += (f'<path fill="{MUTED}" d="M792 84h6v{floor - 84}h-6z"/><path fill="{INK}" d="M780 58h6v56h-6z"/>'
           f'<path stroke="{INK}" stroke-width="2" opacity=".7" fill="none" d="M748 104l6 26M757 104l3 26M766 104l-2 26M775 104l-5 26M750 113h23M752 122h19"/>')
     hx, hy = 500, floor - 57
-    release, land = .9, 2.0
     for pose, windows in (("stand", [(0, .6), (1.5, dur)]), ("shoot", [(.6, 1.5)])):
         b += (f'<g opacity="{int(pose == "stand")}">{sprite(HERO[pose], HUES, 3, hx, hy)}{shown(windows, dur)}</g>')
-    arc = [(0, hx + 44, 160), (.3, hx + 44, 198), (.6, hx + 44, 160), (release, hx + 38, 142)]
-    x0, y0, x1, y1, rise = hx + 38, 142, 762, 100, 78
-    for i in range(1, 13):
-        k = i / 12
-        arc.append((release + (land - release) * k, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - 4 * rise * k * (1 - k)))
-    arc.append((2.35, 762, 198))
-    for i in range(1, 9):
-        k = i / 8
-        arc.append((2.35 + .75 * k, 762 - 120 * k, 198 - 4 * 50 * k * (1 - k)))
-    for i in range(1, 9):
-        k = i / 8
-        arc.append((3.1 + .9 * k, 642 - (642 - hx - 44) * k, 198 - 38 * k - 4 * 24 * k * (1 - k)))
-    b += (f'<g transform="translate({hx + 44} 160)"><path fill="#f08a3c" d="M-4-8h8v2h2v2h2v8h-2v2h-2v2h-8v-2h-2v-2h-2v-8h2v-2h2z"/>'
-          f'<path fill="#7a3413" d="M-1-8h2v16h-2zM-8-1h16v2h-16z"/>{move(arc, dur)}</g>')
+    hand = hx + 44
+    ball = [(0, hand, 160), (.3, hand, 198), (.6, hand, 160), (.9, hx + 38, 142),
+            *hop(.9, 2, (hx + 38, 142), (762, 100), 78, 12), (2.35, 762, 198),
+            *hop(2.35, 3.1, (762, 198), (642, 198), 50), *hop(3.1, 4, (642, 198), (hand, 160), 24)]
+    b += (f'<g transform="translate({hand} 160)"><path fill="#f08a3c" d="M-4-8h8v2h2v2h2v8h-2v2h-2v2h-8v-2h-2v-2h-2v-8h2v-2h2z"/>'
+          f'<path fill="#7a3413" d="M-1-8h2v16h-2zM-8-1h16v2h-16z"/>{move(ball, dur)}</g>')
     b += f'<path fill="{CORAL}" d="M744 101h37v4h-37z"/>'
     b += f'<g opacity="0">{pix("SWISH!", 762, 36, 2, GOLD, "middle")}{shown([(2.0, 2.8)], dur)}</g>'
-    b += pix("PLAYER 1", 36, 34, 2, SKY)
-    b += pix("SWAGOTO", 41, 69, 10, "#7d2f2c") + pix("SWAGOTO", 36, 64, 10, INK)
-    b += f'<path fill="{GOLD}" d="M36 158h{pix_width("FINAL SEMESTER", 3) + 24}v33h-{pix_width("FINAL SEMESTER", 3) + 24}z"/>'
-    b += pix("FINAL SEMESTER", 48, 164, 3, BG)
+    b += pix("SWAGOTO", 41, 47, 10, "#7d2f2c") + pix("SWAGOTO", 36, 42, 10, INK)
+    b += f'<path fill="{GOLD}" d="M36 138h{(tag := pix_width("FINAL SEMESTER", 3) + 24)}v33h-{tag}z"/>'
+    b += pix("FINAL SEMESTER", 48, 144, 3, BG)
     b += mono("CSE student. Main quest: shipping my own game.", 36, 230, 14, INK)
-    return svg(h, "Swagoto, CSE student in the final semester",
-               "Pixel art banner: a hooded player shoots a basketball through a hoop.", b + "</g>")
+    return svg(h, b + "</g>")
 
 
 def scoreboard(s):
     h = 420
     b = pix("SCOREBOARD", 24, 24, 3, GOLD) + mono(f"updated {nice(s['today'])}", W - 24, 41, 13, anchor="end")
-    plural = lambda n, w: f"{w}" if n == 1 else f"{w}s"
+    days = lambda n: f"day{'s' * (n != 1)} in a row"
     big = [(s["year_total"], "contributions", "in the last year"),
-           (s["current"], f"{plural(s['current'], 'day')} in a row", "current streak"),
-           (s["longest"], f"{plural(s['longest'], 'day')} in a row", "longest streak"),
+           (s["current"], days(s["current"]), "current streak"),
+           (s["longest"], days(s["longest"]), "longest streak"),
            (s["all_total"], "contributions", f"since {s['since']}")]
     for i, (n, l1, l2) in enumerate(big):
         x = 24 + i * 202
@@ -83,20 +77,18 @@ def scoreboard(s):
         if n:
             bar = max(bar, 3)
             b += f'<path fill="{LEVEL[3]}" d="M{x} {base}v-{bar:.1f}h28v{bar:.1f}z"/>'
-        b += mono(str(n), x + 14, base - bar - 6, 12, INK if n else MUTED, "middle") + mono(m.strftime("%b"), x + 14, base + 18, 12, anchor="middle")
+        b += mono(str(n), x + 14, base - bar - 6, 12, INK if n else MUTED, "middle") + mono(f"{m:%b}", x + 14, base + 18, 12, anchor="middle")
     b += f'<path fill="{EDGE}" d="M24 {base}h468v2h-468z"/>'
     b += mono("Repos by main language", 540, 264, 14, INK, weight=700)
     langs = s["languages"].most_common(5)
-    unit = min(18, 110 / max([n for _, n in langs] or [1]))
+    unit = min(18, 110 / max((n for _, n in langs), default=1))
     for i, (name, n) in enumerate(langs):
         y = 288 + i * 25
         b += mono(name if len(name) < 17 else name[:15] + "..", 540, y + 11, 13)
-        b += f'<path fill="{LEVEL[3]}" d="' + "".join(f"M{672 + k * unit:.1f} {y}h{max(unit - 2, .5):.1f}v14h-{max(unit - 2, .5):.1f}z" for k in range(n)) + '"/>'
+        blocks = "".join(f"M{672 + k * unit:.1f} {y}h{unit - 2:.1f}v14h-{unit - 2:.1f}z" for k in range(n))
+        b += f'<path fill="{LEVEL[3]}" d="{blocks}"/>'
         b += mono(str(n), 672 + n * unit + 6, y + 11, 13, INK)
-    return svg(h, "GitHub scoreboard",
-               f"{s['year_total']} contributions in the last year, current streak {s['current']}, longest streak "
-               f"{s['longest']}, {s['all_total']} contributions since {s['since']}, {s['repos']} public repositories, "
-               f"{s['stars']} stars.", b)
+    return svg(h, b)
 
 
 def inventory():
@@ -109,4 +101,4 @@ def inventory():
         b += f'<path fill="{EDGE}" d="{notched(x, 62, w, 54, 3)}"/><path fill="{BG}" d="{notched(x + 2, 64, w - 4, 50, 3)}"/>'
         b += pix(name, x + w / 2, 79, 3, INK, "middle")
         x += w + gap
-    return svg(138, "Languages and tools", "Java, Python, C, C++, C#, HTML5 and CSS3.", b)
+    return svg(138, b)
